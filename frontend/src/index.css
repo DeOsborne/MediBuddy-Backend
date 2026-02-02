@@ -1,0 +1,188 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Base styles */
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  
+  body {
+    @apply min-h-screen;
+    /* Safe area padding for notched devices */
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+  
+  /* Focus visible for accessibility */
+  :focus-visible {
+    @apply outline-none ring-2 ring-mint-500 ring-offset-2;
+  }
+  
+  /* Improve text rendering */
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display;
+    text-wrap: balance;
+  }
+}
+
+/* Component styles */
+@layer components {
+  /* Cards */
+  .card {
+    @apply bg-white rounded-card shadow-card p-5;
+  }
+  
+  .card-interactive {
+    @apply card transition-transform duration-200 active:scale-[0.98];
+  }
+  
+  /* Buttons */
+  .btn {
+    @apply inline-flex items-center justify-center font-medium rounded-button
+           min-h-touch min-w-touch px-6 py-3
+           transition-all duration-200 active:scale-95
+           focus:outline-none focus:ring-2 focus:ring-offset-2;
+  }
+  
+  .btn-primary {
+    @apply btn bg-mint-500 text-white hover:bg-mint-600 
+           shadow-button focus:ring-mint-500;
+  }
+  
+  .btn-secondary {
+    @apply btn bg-white text-mint-700 border border-mint-200
+           hover:bg-mint-50 focus:ring-mint-500;
+  }
+  
+  .btn-ghost {
+    @apply btn text-mint-600 hover:bg-mint-100 focus:ring-mint-500;
+  }
+  
+  .btn-danger {
+    @apply btn bg-coral-500 text-white hover:bg-coral-600
+           focus:ring-coral-500;
+  }
+  
+  /* Form inputs */
+  .input {
+    @apply w-full px-4 py-3 rounded-input border border-slate-200
+           bg-white text-slate-900 placeholder-slate-400
+           focus:border-mint-500 focus:ring-2 focus:ring-mint-200
+           transition-colors duration-200;
+  }
+  
+  .input-error {
+    @apply input border-coral-500 focus:border-coral-500 focus:ring-coral-200;
+  }
+  
+  /* Chips/Tags */
+  .chip {
+    @apply inline-flex items-center px-3 py-1 rounded-chip text-sm font-medium;
+  }
+  
+  .chip-mint {
+    @apply chip bg-mint-100 text-mint-700;
+  }
+  
+  .chip-coral {
+    @apply chip bg-coral-100 text-coral-700;
+  }
+  
+  /* Severity dots */
+  .severity-dot {
+    @apply w-2.5 h-2.5 rounded-full;
+  }
+  
+  .severity-1 { @apply bg-mint-300; }
+  .severity-2 { @apply bg-mint-400; }
+  .severity-3 { @apply bg-amber-400; }
+  .severity-4 { @apply bg-coral-400; }
+  .severity-5 { @apply bg-coral-600; }
+  
+  /* Bottom Navigation */
+  .bottom-nav {
+    @apply fixed bottom-0 inset-x-0 bg-white border-t border-slate-100
+           flex justify-around items-center h-16 pb-safe-bottom;
+  }
+  
+  .bottom-nav-item {
+    @apply flex flex-col items-center justify-center p-2
+           text-slate-500 transition-colors duration-200;
+  }
+  
+  .bottom-nav-item.active {
+    @apply text-mint-600;
+  }
+  
+  /* FAB */
+  .fab {
+    @apply fixed right-4 bottom-20 z-50
+           w-14 h-14 rounded-full bg-mint-500 text-white
+           shadow-fab flex items-center justify-center
+           transition-all duration-200 active:scale-90;
+  }
+  
+  /* Loading spinner */
+  .spinner {
+    @apply animate-spin h-5 w-5 border-2 border-mint-200 border-t-mint-600 rounded-full;
+  }
+  
+  /* Skeleton loader */
+  .skeleton {
+    @apply animate-pulse bg-slate-200 rounded;
+  }
+  
+  /* Toast notifications */
+  .toast {
+    @apply fixed top-4 inset-x-4 z-50 p-4 rounded-button shadow-card
+           animate-slide-down;
+  }
+  
+  .toast-success {
+    @apply toast bg-mint-500 text-white;
+  }
+  
+  .toast-error {
+    @apply toast bg-coral-500 text-white;
+  }
+}
+
+/* Utility styles */
+@layer utilities {
+  /* Hide scrollbar but keep functionality */
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  
+  /* Safe area utilities */
+  .pb-safe {
+    padding-bottom: calc(env(safe-area-inset-bottom) + 1rem);
+  }
+  
+  .mb-nav {
+    margin-bottom: calc(4rem + env(safe-area-inset-bottom));
+  }
+  
+  /* Animation utilities */
+  .animate-in {
+    animation: fadeIn 0.2s ease-in-out;
+  }
+  
+  /* Touch action for gestures */
+  .touch-pan-y {
+    touch-action: pan-y;
+  }
+  
+  .touch-pan-x {
+    touch-action: pan-x;
+  }
+}
