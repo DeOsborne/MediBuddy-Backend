@@ -109,7 +109,7 @@ export async function apiRequest(endpoint, options = {}, retry = true) {
         ...options.headers
     };
 
-    // Add idempotency key for mutating requests
+    // Added idempotency key for mutating requests
     if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(options.method?.toUpperCase())) {
         if (!headers['Idempotency-Key']) {
             headers['Idempotency-Key'] = crypto.randomUUID();
