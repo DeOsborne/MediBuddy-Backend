@@ -3,6 +3,7 @@
  * Provides browser-like environment globals
  */
 
+import 'fake-indexeddb/auto';
 import { vi } from 'vitest';
 
 // Mock localStorage
@@ -69,5 +70,27 @@ Object.defineProperty(navigator, 'serviceWorker', {
     writable: true
 });
 
-// Mock indexedDB
-import 'fake-indexeddb/auto';
+// Mock the syncQueue module to avoid IndexedDB issues
+vi.mock('../lib/syncQueue.js', () => ({
+    getSyncQueue: vi.fn().mockResolvedValue([]),
+    addToSyncQueue: vi.fn().mockResolvedValue({ idempotencyKey: 'test-key' }),
+    clearSyncQueue: vi.fn().mockResolvedValue(undefined),
+    clearAllSyncQueue: vi.fn().mockResolvedValue(undefined),
+    getLastSyncTime: vi.fn().mockResolvedValue(null),
+    setLastSyncTime: vi.fn().mockResolvedValue(undefined),
+    generateIdempotencyKey: vi.fn().mockReturnValue('test-key')
+}));
+
+// Mock the database module
+vi.mock('../db/database.js', () => ({
+    getDb: vi.fn().mockResolvedValue({
+        get: vi.fn().mockResolvedValue(null),
+        put: vi.fn().mockResolvedValue(undefined),
+        getAll: vi.fn().mockResolvedValue([]),
+        clear: vi.fn().mockResolvedValue(undefined),
+        transaction: vi.fn().mockReturnValue({
+            store: { delete: vi.fn() },
+            done: Promise.resolve()
+        })
+    })
+}));
