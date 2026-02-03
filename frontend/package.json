@@ -15,6 +15,7 @@
         "build-storybook": "storybook build"
     },
     "dependencies": {
+        "@vercel/analytics": "^1.1.0",
         "date-fns": "^3.0.0",
         "date-fns-tz": "^3.0.0",
         "idb": "^7.1.1",
