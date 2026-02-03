@@ -100,11 +100,20 @@ export async function shareSummary(summary) {
     }
 }
 
+// Alias exports for backward compatibility with SummaryPage.jsx
+export { requestSummary as generateSummary };
+export { downloadSummaryPdf as saveSummaryPdf };
+export { shareSummary as nativeShareSummary };
+
 export default {
     getSummaries,
     getSummary,
     requestSummary,
     waitForSummary,
     downloadSummaryPdf,
-    shareSummary
+    shareSummary,
+    // Aliases
+    generateSummary: requestSummary,
+    saveSummaryPdf: downloadSummaryPdf,
+    nativeShareSummary: shareSummary
 };
