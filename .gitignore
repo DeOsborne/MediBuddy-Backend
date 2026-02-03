@@ -1,0 +1,51 @@
+# Environment & Secrets
+.env
+credentials.json
+token.json
+
+# Planning Artifacts
+directives/
+execution/
+backend-design/
+frontend-design/
+MediBuddy PRD.md
+SKILL.md
+AGENTS.md
+BACKEND_SKILL.md
+FRONTEND_SKILL.md
+Designflow.png 
+MediBuddy_UI.png
+
+
+# Intermediate files (always regenerated)
+.tmp/*
+!.tmp/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+.eggs/
+*.egg-info/
+dist/
+build/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+logs/

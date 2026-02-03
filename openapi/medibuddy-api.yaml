@@ -1,0 +1,853 @@
+openapi: 3.0.3
+info:
+  title: MediBuddy API
+  description: REST API for MediBuddy medication management PWA
+  version: 1.0.0
+  contact:
+    name: MediBuddy Team
+
+servers:
+  - url: http://localhost:5000
+    description: Local development
+  - url: https://medibuddy-api-staging.render.com
+    description: Staging
+
+tags:
+  - name: Auth
+    description: Authentication endpoints
+  - name: Profiles
+    description: User profile management
+  - name: Medications
+    description: Medication CRUD and reminders
+  - name: Symptoms
+    description: Symptom logging
+  - name: Summaries
+    description: Consultation summary generation
+  - name: Caregivers
+    description: Caregiver management
+  - name: Sync
+    description: Offline sync endpoints
+
+paths:
+  # ============ AUTH ============
+  /auth/otp:
+    post:
+      tags: [Auth]
+      summary: Request OTP
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone]
+              properties:
+                phone:
+                  type: string
+                  example: "+2348012345678"
+      responses:
+        '200':
+          description: OTP sent
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+
+  /auth/verify:
+    post:
+      tags: [Auth]
+      summary: Verify OTP and get tokens
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [requestId, otp]
+              properties:
+                requestId:
+                  type: string
+                otp:
+                  type: string
+                  example: "123456"
+      responses:
+        '200':
+          description: Authentication successful
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          accessToken:
+                            type: string
+                          refreshToken:
+                            type: string
+                          user:
+                            $ref: '#/components/schemas/User'
+
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Refresh access token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken:
+                  type: string
+      responses:
+        '200':
+          description: Token refreshed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Logout and revoke refresh token
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+
+  # ============ PROFILES ============
+  /profiles:
+    get:
+      tags: [Profiles]
+      summary: List user profiles
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List of profiles
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Profile'
+    post:
+      tags: [Profiles]
+      summary: Create profile
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProfile'
+      responses:
+        '201':
+          description: Profile created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+
+  /profiles/{profileId}:
+    parameters:
+      - name: profileId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      tags: [Profiles]
+      summary: Get profile by ID
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Profile details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+    put:
+      tags: [Profiles]
+      summary: Update profile
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProfile'
+      responses:
+        '200':
+          description: Profile updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+    delete:
+      tags: [Profiles]
+      summary: Soft delete profile
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Profile deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+
+  # ============ MEDICATIONS ============
+  /profiles/{profileId}/medications:
+    parameters:
+      - name: profileId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      tags: [Medications]
+      summary: List medications
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List of medications
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+    post:
+      tags: [Medications]
+      summary: Create medication
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateMedication'
+      responses:
+        '201':
+          description: Medication created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+
+  /profiles/{profileId}/medications/{medId}:
+    parameters:
+      - name: profileId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: medId
+        in: path
+        required: true
+        schema:
+          type: string
+    put:
+      tags: [Medications]
+      summary: Update medication
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateMedication'
+      responses:
+        '200':
+          description: Medication updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+    delete:
+      tags: [Medications]
+      summary: Delete medication
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Medication deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+
+  # ============ REMINDERS ============
+  /profiles/{profileId}/reminders/{reminderId}/ack:
+    parameters:
+      - name: profileId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: reminderId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      tags: [Medications]
+      summary: Acknowledge reminder
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action]
+              properties:
+                action:
+                  type: string
+                  enum: [taken, snooze, skip]
+                deviceId:
+                  type: string
+                clientTs:
+                  type: string
+                  format: date-time
+      responses:
+        '200':
+          description: Reminder acknowledged
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+
+  # ============ SYMPTOMS ============
+  /profiles/{profileId}/symptoms:
+    parameters:
+      - name: profileId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      tags: [Symptoms]
+      summary: List symptoms
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: start
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: end
+          in: query
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: List of symptom logs
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+    post:
+      tags: [Symptoms]
+      summary: Log symptom
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSymptom'
+      responses:
+        '201':
+          description: Symptom logged
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+
+  # ============ SUMMARIES ============
+  /profiles/{profileId}/summaries:
+    parameters:
+      - name: profileId
+        in: path
+        required: true
+        schema:
+          type: string
+    post:
+      tags: [Summaries]
+      summary: Generate consultation summary
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [startDate, endDate]
+              properties:
+                startDate:
+                  type: string
+                  format: date
+                endDate:
+                  type: string
+                  format: date
+      responses:
+        '202':
+          description: Summary generation started
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          summaryId:
+                            type: string
+                          status:
+                            type: string
+                            enum: [pending, generating, completed, failed]
+
+  /profiles/{profileId}/summaries/{summaryId}:
+    parameters:
+      - name: profileId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: summaryId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      tags: [Summaries]
+      summary: Get summary with PDF URL
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Summary details
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          summaryId:
+                            type: string
+                          status:
+                            type: string
+                          pdfUrl:
+                            type: string
+                            description: Signed URL, expires in 1 hour
+
+  # ============ CAREGIVERS ============
+  /profiles/{profileId}/caregivers:
+    parameters:
+      - name: profileId
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      tags: [Caregivers]
+      summary: List caregivers
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List of caregivers
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+    post:
+      tags: [Caregivers]
+      summary: Add caregiver
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCaregiver'
+      responses:
+        '201':
+          description: Caregiver added
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+
+  /profiles/{profileId}/caregivers/{caregiverId}:
+    parameters:
+      - name: profileId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: caregiverId
+        in: path
+        required: true
+        schema:
+          type: string
+    patch:
+      tags: [Caregivers]
+      summary: Update caregiver
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCaregiver'
+      responses:
+        '200':
+          description: Caregiver updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+
+  # ============ SYNC ============
+  /sync/batch:
+    post:
+      tags: [Sync]
+      summary: Batch sync client operations
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [operations]
+              properties:
+                operations:
+                  type: array
+                  items:
+                    type: object
+                    required: [type, payload, idempotencyKey, clientId, clientTs]
+                    properties:
+                      type:
+                        type: string
+                        enum: [symptom_log, reminder_ack, medication_create]
+                      payload:
+                        type: object
+                      idempotencyKey:
+                        type: string
+                      clientId:
+                        type: string
+                      clientTs:
+                        type: string
+                        format: date-time
+      responses:
+        '200':
+          description: Operations processed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+
+  /sync/changes:
+    get:
+      tags: [Sync]
+      summary: Get server changes since timestamp
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: since
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: Server changes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+
+  # ============ HEALTH ============
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200':
+          description: Service healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  mongo:
+                    type: string
+                    example: connected
+                  redis:
+                    type: string
+                    example: connected
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: object
+        message:
+          type: string
+        serverTime:
+          type: string
+          format: date-time
+
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: string
+        code:
+          type: string
+        details:
+          type: object
+        serverTime:
+          type: string
+          format: date-time
+
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+        phone:
+          type: string
+        name:
+          type: string
+        timezone:
+          type: string
+        consent:
+          type: object
+          properties:
+            accepted:
+              type: boolean
+            version:
+              type: string
+            acceptedAt:
+              type: string
+              format: date-time
+
+    Profile:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        dob:
+          type: string
+          format: date
+        relation:
+          type: string
+        conditions:
+          type: array
+          items:
+            type: string
+
+    CreateProfile:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        dob:
+          type: string
+          format: date
+        relation:
+          type: string
+          enum: [self, family, other]
+        conditions:
+          type: array
+          items:
+            type: string
+
+    UpdateProfile:
+      type: object
+      properties:
+        name:
+          type: string
+        dob:
+          type: string
+          format: date
+        conditions:
+          type: array
+          items:
+            type: string
+
+    CreateMedication:
+      type: object
+      required: [name, times]
+      properties:
+        name:
+          type: string
+        dosage:
+          type: string
+        times:
+          type: array
+          items:
+            type: string
+            pattern: '^([01]?[0-9]|2[0-3]):[0-5][0-9]$'
+        timezone:
+          type: string
+        channels:
+          type: array
+          items:
+            type: string
+            enum: [push, sms]
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        clientId:
+          type: string
+        clientTs:
+          type: string
+          format: date-time
+
+    UpdateMedication:
+      type: object
+      properties:
+        name:
+          type: string
+        dosage:
+          type: string
+        times:
+          type: array
+          items:
+            type: string
+        channels:
+          type: array
+          items:
+            type: string
+            enum: [push, sms]
+        isActive:
+          type: boolean
+
+    CreateSymptom:
+      type: object
+      required: [symptom, severity]
+      properties:
+        symptom:
+          type: string
+        severity:
+          type: integer
+          minimum: 1
+          maximum: 5
+        duration:
+          type: string
+        notes:
+          type: string
+        voiceNoteUrl:
+          type: string
+        clientId:
+          type: string
+        clientTs:
+          type: string
+          format: date-time
+
+    CreateCaregiver:
+      type: object
+      required: [name, phone]
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        relation:
+          type: string
+        alertOnMissedDose:
+          type: boolean
+          default: true
+        alertThresholdMinutes:
+          type: integer
+          default: 30
+
+    UpdateCaregiver:
+      type: object
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        alertOnMissedDose:
+          type: boolean
+        alertThresholdMinutes:
+          type: integer

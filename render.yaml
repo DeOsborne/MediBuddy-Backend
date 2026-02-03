@@ -1,0 +1,75 @@
+# Render Blueprint - MediBuddy Backend
+# https://render.com/docs/blueprint-spec
+
+services:
+  # Backend API
+  - type: web
+    name: medibuddy-api
+    runtime: node
+    region: ohio # Choose your region
+    plan: starter # Or 'free' for testing
+
+    # Build settings
+    buildCommand: cd backend && npm ci
+    startCommand: cd backend && npm start
+
+    # Environment
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3000
+      - key: MONGODB_URI
+        sync: false # Set manually in dashboard
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_ACCESS_EXPIRES
+        value: 15m
+      - key: JWT_REFRESH_EXPIRES
+        value: 30d
+      - key: OTP_LENGTH
+        value: "6"
+      - key: OTP_EXPIRY_MINUTES
+        value: "10"
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_PHONE_NUMBER
+        sync: false
+      - key: B2_APPLICATION_KEY_ID
+        sync: false
+      - key: B2_APPLICATION_KEY
+        sync: false
+      - key: B2_BUCKET_NAME
+        sync: false
+      - key: B2_ENDPOINT
+        sync: false
+
+    # Health check
+    healthCheckPath: /health
+
+    # Autoscaling (pro plan only)
+    # autoDeploy: true
+    # numInstances: 1
+
+  # Background Worker (optional - for job queue)
+  # - type: worker
+  #   name: medibuddy-worker
+  #   runtime: node
+  #   buildCommand: cd backend && npm ci
+  #   startCommand: cd backend && npm run worker
+  #   envVars:
+  #     - fromService:
+  #         name: medibuddy-api
+  #         type: web
+  #         envVarKey: NODE_ENV
+# Redis for job queue (optional)
+# - type: redis
+#   name: medibuddy-redis
+#   plan: starter
+#   ipAllowList: []
