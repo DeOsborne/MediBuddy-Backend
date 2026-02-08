@@ -4,7 +4,7 @@ import app from './app.js';
 import logger from './utils/logger.js';
 
 const PORT = process.env.PORT || 5000;
-const MONGO_URI = process.env.MONGO_URI || 'mongodb://localhost:27017/medibuddy';
+const MONGO_URI = process.env.MONGO_URI;
 
 /**
  * Server Entry Point
